@@ -1,0 +1,329 @@
+{
+  "info": {
+    "name": "Flask JWT API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:5000"
+    },
+    {
+      "key": "access",
+      "value": ""
+    },
+    {
+      "key": "refresh",
+      "value": ""
+    },
+    {
+      "key": "new_access",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Invalid login",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\": \"admin\", \"password\": \"wrong\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", function () { pm.response.to.have.status(401); });",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\": \"admin\", \"password\": \"admin123\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", function () { pm.response.to.have.status(200); });",
+              "pm.collectionVariables.set(\"access\", pm.response.json().access_token); pm.collectionVariables.set(\"refresh\", pm.response.json().refresh_token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Missing token",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/protected",
+        "header": []
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", function () { pm.response.to.have.status(401); });",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Protected resource",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/protected",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", function () { pm.response.to.have.status(200); });",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Refresh token",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/refresh",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{refresh}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", function () { pm.response.to.have.status(200); });",
+              "pm.collectionVariables.set(\"new_access\", pm.response.json().access_token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "New access token",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/protected",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{new_access}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", function () { pm.response.to.have.status(200); });",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Revoke original access",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/logout",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", function () { pm.response.to.have.status(200); });",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject revoked access",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/protected",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", function () { pm.response.to.have.status(401); });",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Revoke new access",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/logout",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{new_access}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", function () { pm.response.to.have.status(200); });",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject new access",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/protected",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{new_access}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", function () { pm.response.to.have.status(401); });",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Revoke refresh",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/logout",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{refresh}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", function () { pm.response.to.have.status(200); });",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject revoked refresh",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/refresh",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{refresh}}"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Expected status\", function () { pm.response.to.have.status(401); });",
+              ""
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
